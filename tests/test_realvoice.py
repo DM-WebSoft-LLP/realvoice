@@ -119,6 +119,50 @@ class TestScoring(unittest.TestCase):
         self.assertEqual(temp, "warm")
 
 
+class TestRecommendedAction(unittest.TestCase):
+    def _hot(self):
+        return LeadProfile(
+            intent="buyer", budget=950_000, location="Brunswick",
+            property_type="house", beds=3, timeline="next month",
+            timeline_months=1, financing="pre_approved",
+            contact_name="Daniel Okafor", callback_time="this evening",
+        )
+
+    def test_hot_lead_is_call_now(self):
+        priority, action = self._hot().recommended_action()
+        self.assertEqual(priority, "now")
+        self.assertIn("Daniel Okafor", action)
+        self.assertIn("this evening", action)
+
+    def test_cold_buyer_goes_to_nurture(self):
+        priority, action = LeadProfile(intent="buyer").recommended_action()
+        self.assertEqual(priority, "nurture")
+        self.assertIn("drip", action)
+
+    def test_cold_seller_gets_appraisal_offer(self):
+        priority, action = LeadProfile(intent="seller").recommended_action()
+        self.assertEqual(priority, "nurture")
+        self.assertIn("appraisal", action)
+
+    def test_warm_lead_names_biggest_gap(self):
+        # Warm (>=45) but no budget captured -> should ask for budget first.
+        p = LeadProfile(
+            intent="buyer", location="Carlton", timeline="next month",
+            timeline_months=1, financing="pre_approved",
+            contact_name="Priya Shah",
+        )
+        self.assertEqual(p.score()[0], "warm")
+        priority, action = p.recommended_action()
+        self.assertEqual(priority, "today")
+        self.assertIn("budget", action.lower())
+
+    def test_action_in_serialized_card(self):
+        data = self._hot().to_dict()
+        self.assertEqual(data["recommended_priority"], "now")
+        self.assertIn("recommended_action", data)
+        self.assertIn("[NOW]", self._hot().summary())
+
+
 class TestAgentFlow(unittest.TestCase):
     def test_full_flow_qualifies_hot(self):
         config = load_config("none.json")

@@ -96,10 +96,63 @@ class LeadProfile:
             return "warm", points
         return "cold", points
 
+    # -- next best action ------------------------------------------------
+
+    def recommended_action(self) -> Tuple[str, str]:
+        """Return a ``(priority, action)`` recommendation for the agent.
+
+        ``priority`` is ``now`` | ``today`` | ``nurture``. ``action`` is one
+        short, concrete next step phrased for a human agent. For a warm lead
+        it names the single biggest gap still holding the lead back, so the
+        agent knows exactly what to ask on the follow-up.
+        """
+        temperature, _ = self.score()
+        name = self.contact_name or "the caller"
+
+        if temperature == "hot":
+            when = self.callback_time or "within the hour"
+            return "now", (
+                f"Call {name} back {when} — hot lead, strong financing and "
+                "ready to move."
+            )
+
+        if temperature == "warm":
+            if self.budget is None:
+                return "today", (
+                    f"Follow up with {name} today to confirm budget, then "
+                    "send matching listings."
+                )
+            if self.financing == "unknown":
+                return "today", (
+                    f"Follow up with {name} today to check financing, then "
+                    "book a viewing."
+                )
+            if not self.location:
+                return "today", (
+                    f"Follow up with {name} today to pin down preferred "
+                    "areas, then send matching listings."
+                )
+            return "today", (
+                f"Send {name} listings that match their brief and offer a "
+                "viewing this week."
+            )
+
+        # cold
+        if self.intent == "seller":
+            return "nurture", (
+                f"Add {name} to the seller nurture list and send a free "
+                "appraisal offer."
+            )
+        return "nurture", (
+            f"Add {name} to the buyer nurture drip and re-engage when "
+            "they're closer to moving."
+        )
+
     # -- serialization ---------------------------------------------------
 
     def to_dict(self) -> dict:
         temperature, points = self.score()
+        priority, action = self.recommended_action()
         return {
             "intent": self.intent,
             "budget": self.budget,
@@ -115,6 +168,8 @@ class LeadProfile:
             "notes": list(self.notes),
             "score": points,
             "temperature": temperature,
+            "recommended_priority": priority,
+            "recommended_action": action,
         }
 
     def to_json(self, indent: Optional[int] = 2) -> str:
@@ -140,4 +195,6 @@ class LeadProfile:
         ]
         if self.notes:
             lines.append(f"  Notes       : {'; '.join(self.notes)}")
+        priority, action = self.recommended_action()
+        lines.append(f"  Next step   : [{priority.upper()}] {action}")
         return "\n".join(lines)
