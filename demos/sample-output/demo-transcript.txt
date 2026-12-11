@@ -1,0 +1,47 @@
+================================================================
+  RealVoice demo call  —  Skyline Realty (Melbourne)
+  Engine: MockEngine (deterministic, zero API keys)
+================================================================
+
+  Agent  | Hi, you've reached Ava at Skyline Realty — we help buyers and sellers across Melbourne. I can get you to the right agent fast. To start, are you looking to buy, sell, or rent?
+
+  Caller | Hi there — I saw one of your listings online and wanted to find out more. I'm looking to buy, actually.
+
+  Agent  | Perfect. What kind of property are you after, and roughly what budget are you working with?
+
+  Caller | We're after a 3-bedroom house, ideally something around 950k.
+
+  Agent  | Got it. Which suburb or area are you focused on?
+
+  Caller | Mostly focused on Brunswick, or somewhere close to it.
+
+  Agent  | And how soon are you hoping to make a move?
+
+  Caller | We'd love to move pretty quickly — within the next month if we can.
+
+  Agent  | Helpful to know — have you spoken to a lender yet, or would this be a cash purchase?
+
+  Caller | Yeah, we're already pre-approved with our bank.
+
+  Agent  | Last thing — what's the best name and time for one of our agents to call you back?
+
+  Caller | Sure — it's Daniel Okafor. You can call me this evening, after 6 is best.
+
+  Agent  | Brilliant, Daniel Okafor. I've got what I need — one of our Melbourne specialists will call you this evening, after 6. Thanks so much for calling, and have a great day!
+
+================================================================
+  Lead Card
+  ---------
+  Temperature : HOT  (100/100)
+  Intent      : buyer
+  Looking for : 3-bed house
+  Budget      : $950k
+  Location    : Brunswick
+  Timeline    : within the next month
+  Financing   : pre_approved
+  Contact     : Daniel Okafor
+  Callback    : this evening, after 6
+================================================================
+
+  Lead lead_20261211-164136-665 saved to demos/sample-output/leads/lead_20261211-164136-665.json
+  Appended to demos/sample-output/leads/leads.jsonl

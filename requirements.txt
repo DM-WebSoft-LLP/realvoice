@@ -1,0 +1,12 @@
+# RealVoice runs its demo, chat, and tests on the Python standard library only.
+# There are NO required dependencies for mock mode.
+#
+# The following are OPTIONAL and only needed for live use:
+#
+#   anthropic>=0.40    # ClaudeEngine — natural extraction + phrasing (needs ANTHROPIC_API_KEY)
+#   flask>=2.0         # server.py — Twilio webhook server (`realvoice serve`)
+#   twilio>=8.0        # telephony.py — place outbound calls (`realvoice call`)
+#
+# Install what you need, e.g.:
+#   pip install flask twilio          # to put the agent on a real phone number
+#   pip install anthropic             # to use Claude for understanding/phrasing

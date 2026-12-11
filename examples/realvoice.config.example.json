@@ -1,0 +1,20 @@
+{
+  "agency_name": "Skyline Realty",
+  "agent_name": "Ava",
+  "market": "Melbourne",
+  "greeting": "Hi, you've reached {agent_name} at {agency_name} — we help buyers and sellers across {market}. I can get you to the right agent fast. To start, are you looking to buy, sell, or rent?",
+  "closing": "Brilliant, {contact_name}. I've got what I need — one of our {market} specialists will call you {callback_time}. Thanks so much for calling, and have a great day!",
+  "suburbs": [
+    "Brunswick", "Fitzroy", "Carlton", "Richmond", "St Kilda",
+    "Footscray", "Prahran", "Collingwood", "Northcote", "Docklands",
+    "South Yarra", "Hawthorn", "Brighton", "Preston", "Coburg"
+  ],
+  "questions": [
+    "Are you looking to buy, sell, or rent?",
+    "What kind of property and what budget?",
+    "Which suburb or area?",
+    "How soon do you want to move?",
+    "Have you spoken to a lender, or paying cash?",
+    "Best name and callback time?"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "lead_20261211-164136-665",
+  "captured_at": "2026-12-11T16:41:36",
+  "intent": "buyer",
+  "budget": 950000,
+  "budget_display": "$950k",
+  "location": "Brunswick",
+  "property_type": "house",
+  "beds": 3,
+  "timeline": "within the next month",
+  "timeline_months": 1,
+  "financing": "pre_approved",
+  "contact_name": "Daniel Okafor",
+  "callback_time": "this evening, after 6",
+  "notes": [],
+  "score": 100,
+  "temperature": "hot"
+}
