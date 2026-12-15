@@ -162,6 +162,48 @@ class TestRecommendedAction(unittest.TestCase):
         self.assertIn("recommended_action", data)
         self.assertIn("[NOW]", self._hot().summary())
 
+    def test_warm_action_names_timeline_gap(self):
+        # Warm lead missing only timeline -> next step should name timeline,
+        # since timeline (weight 15) is the biggest remaining gap.
+        p = LeadProfile(
+            intent="buyer", budget=800_000, location="Carlton",
+            financing="pre_approved", contact_name="Mara Lund",
+        )
+        self.assertEqual(p.score()[0], "warm")
+        priority, action = p.recommended_action()
+        self.assertEqual(priority, "today")
+        self.assertIn("timeline", action.lower())
+
+
+class TestMissingFields(unittest.TestCase):
+    def test_ranked_by_weight(self):
+        # budget (20) outranks property_type (5); both are missing here.
+        p = LeadProfile(intent="buyer", location="Carlton")
+        gaps = [name for name, _ in p.missing_fields()]
+        self.assertIn("budget", gaps)
+        self.assertIn("property_type", gaps)
+        self.assertLess(gaps.index("budget"), gaps.index("property_type"))
+
+    def test_captured_fields_drop_out(self):
+        p = LeadProfile(intent="buyer", budget=650_000)
+        names = [name for name, _ in p.missing_fields()]
+        self.assertNotIn("intent", names)
+        self.assertNotIn("budget", names)
+
+    def test_complete_profile_has_no_gaps(self):
+        p = LeadProfile(
+            intent="buyer", budget=950_000, location="Brunswick",
+            property_type="house", beds=3, timeline="next month",
+            timeline_months=1, financing="pre_approved",
+            contact_name="Daniel Okafor", callback_time="this evening",
+        )
+        self.assertEqual(p.missing_fields(), [])
+
+    def test_missing_fields_in_serialized_card(self):
+        data = LeadProfile(intent="buyer").to_dict()
+        self.assertIn("missing_fields", data)
+        self.assertIn("budget", data["missing_fields"])
+
 
 class TestAgentFlow(unittest.TestCase):
     def test_full_flow_qualifies_hot(self):

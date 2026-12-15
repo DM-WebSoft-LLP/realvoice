@@ -96,6 +96,30 @@ class LeadProfile:
             return "warm", points
         return "cold", points
 
+    # -- gaps ------------------------------------------------------------
+
+    def missing_fields(self) -> List[Tuple[str, int]]:
+        """Still-unknown scoring fields, most valuable first.
+
+        Returns ``(field, weight)`` tuples for every field that would raise
+        the score if captured, sorted by weight descending (ties broken by
+        name). Lets a CRM or a human agent see exactly what to collect next,
+        ranked by how much it moves the lead.
+        """
+        present = {
+            "intent": self.intent not in (None, "", "unknown"),
+            "budget": self.budget is not None,
+            "location": bool(self.location),
+            "property_type": bool(self.property_type),
+            "timeline": bool(self.timeline),
+            "financing": self.financing not in (None, "", "unknown"),
+            "contact_name": bool(self.contact_name),
+            "callback_time": bool(self.callback_time),
+        }
+        gaps = [(name, _WEIGHTS[name]) for name, ok in present.items() if not ok]
+        gaps.sort(key=lambda fw: (-fw[1], fw[0]))
+        return gaps
+
     # -- next best action ------------------------------------------------
 
     def recommended_action(self) -> Tuple[str, str]:
@@ -117,21 +141,21 @@ class LeadProfile:
             )
 
         if temperature == "warm":
-            if self.budget is None:
-                return "today", (
-                    f"Follow up with {name} today to confirm budget, then "
-                    "send matching listings."
-                )
-            if self.financing == "unknown":
-                return "today", (
-                    f"Follow up with {name} today to check financing, then "
-                    "book a viewing."
-                )
-            if not self.location:
-                return "today", (
-                    f"Follow up with {name} today to pin down preferred "
-                    "areas, then send matching listings."
-                )
+            # Name the single most valuable gap still holding the lead back,
+            # so the agent knows exactly what to ask on the follow-up.
+            followups = {
+                "budget": "to confirm budget, then send matching listings",
+                "financing": "to check financing, then book a viewing",
+                "location": "to pin down preferred areas, then send matching listings",
+                "timeline": "to learn their timeline, then line up viewings",
+                "property_type": "to confirm what kind of property, then shortlist options",
+                "contact_name": "to get a name on file, then send matching listings",
+                "callback_time": "to agree a good callback time, then send matching listings",
+            }
+            gaps = self.missing_fields()
+            top = gaps[0][0] if gaps else None
+            if top in followups:
+                return "today", f"Follow up with {name} today {followups[top]}."
             return "today", (
                 f"Send {name} listings that match their brief and offer a "
                 "viewing this week."
@@ -170,6 +194,7 @@ class LeadProfile:
             "temperature": temperature,
             "recommended_priority": priority,
             "recommended_action": action,
+            "missing_fields": [name for name, _ in self.missing_fields()],
         }
 
     def to_json(self, indent: Optional[int] = 2) -> str:
@@ -195,6 +220,11 @@ class LeadProfile:
         ]
         if self.notes:
             lines.append(f"  Notes       : {'; '.join(self.notes)}")
+        gaps = self.missing_fields()
+        if gaps:
+            lines.append(
+                f"  Still needed : {', '.join(name for name, _ in gaps)}"
+            )
         priority, action = self.recommended_action()
         lines.append(f"  Next step   : [{priority.upper()}] {action}")
         return "\n".join(lines)
